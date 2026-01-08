@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <title>കലസ്തീൻ – Arts Fest (Group Selection Fixed)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { --primary: #4a148c; --secondary: #7b1fa2; --accent: #ffc107; --bg: #f5f6fa; --text: #2f3640; }
+        
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #e0e0e0; margin: 0; padding: 10px; color: var(--text); }
+        .container { max-width: 1100px; margin: auto; background: #fff; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        nav { background: var(--primary); padding: 10px; border-radius: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
+        nav a { color: white; text-decoration: none; font-weight: bold; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        nav a:hover { background: var(--accent); color: var(--primary); }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .table-wrapper { width: 100%; overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: var(--primary); color: white; padding: 12px; font-size: 11px; text-transform: uppercase; }
+        td { padding: 10px; text-align: center; border: 1px solid #eee; background: #fff; }
+
+        input, select { padding: 10px; width: 100%; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn { border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; color: white; margin: 5px; transition: 0.3s; }
+        .btn-print { background: #2c3e50; }
+
+        .result-card { border: 2px solid var(--primary); border-radius: 15px; padding: 20px; margin-top: 20px; background: #fdfdfd; page-break-inside: avoid; }
+        .points-badge { background: var(--accent); color: #000; padding: 10px; font-size: 24px; font-weight: bold; text-align: center; border-radius: 8px; margin: 15px 0; }
+
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            nav, .no-print, button, .row-btn { display: none !important; }
+            .page { display: none !important; }
+            .page.active { display: block !important; }
+            .container { box-shadow: none; width: 100%; padding: 0; }
+            .print-header { display: block !important; text-align: center; border-bottom: 3px solid #000; margin-bottom: 20px; }
+            .print-footer { display: flex !important; justify-content: space-between; margin-top: 60px; }
+        }
+        .print-header, .print-footer { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="print-header">
+        <h1 style="margin:0;">PRISTINE VALLEY COLLEGE</h1>
+        <p>Arts & Science College, Pookolathur</p>
+        <h3 id="docTitle">RESULT SHEET</h3>
+    </div>
+
+    <h1 class="no-print" style="text-align:center; color: var(--primary);">കലസ്തീൻ</h1>
+    
+    <nav class="no-print">
+        <a onclick="showPage('home')">ENTRY FORM</a>
+        <a onclick="showPage('events')">EVENT LIST</a>
+        <a onclick="showPage('groupTotal')">GROUP SCORE</a>
+        <a onclick="showPage('studentReport')">SEARCH</a>
+        <a onclick="showPage('top10')">TOP 10</a>
+        <a onclick="showPage('allResults')">FULL RESULTS</a>
+    </nav>
+
+    <div id="home" class="page active">
+        <h3>Result Entry</h3>
+        <input type="hidden" id="editIndex" value="-1">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;" class="no-print">
+            <input id="eventName" placeholder="Event Name">
+            <select id="eventType"><option value="individual">Individual</option><option value="group">Group</option></select>
+        </div>
+        <table id="entryTable">
+            <thead><tr><th>Pos</th><th>Reg No</th><th>Name</th><th>Group</th><th>Grade</th><th class="no-print"></th></tr></thead>
+            <tbody id="entryBody"></tbody>
+        </table>
+        <button class="btn no-print" style="background:#2ecc71;" onclick="addRow()">+ Add Row</button>
+        <button class="btn" style="background:var(--primary); width:100%;" onclick="saveEvent()">SAVE OFFICIAL RESULT</button>
+    </div>
+
+    <div id="events" class="page">
+        <h3>Registered Events</h3>
+        <div class="table-wrapper"><table><thead><tr><th>Event Name</th><th>Actions</th></tr></thead><tbody id="listBody"></tbody></table></div>
+    </div>
+
+    <div id="groupTotal" class="page">
+        <h3>Group Rankings</h3>
+        <div class="table-wrapper"><table id="gtTable"></table></div>
+        <button class="btn btn-print no-print" onclick="preparePrint('Group Point Standings')">Print Rankings</button>
+    </div>
+
+    <div id="studentReport" class="page">
+        <h3>Individual Student Search</h3>
+        <div class="no-print" style="text-align:center; margin-bottom:20px;">
+            <input id="stuSearch" placeholder="Enter Registration Number..." style="max-width:300px; display:inline-block;">
+            <button class="btn" style="background:var(--primary);" onclick="searchStu()">SEARCH</button>
+        </div>
+        <div id="stuCard" style="display:none;" class="result-card">
+            <h2 id="sNameDisplay" style="text-align:center; margin:0;"></h2>
+            <p id="sInfoDisplay" style="text-align:center; color:#666;"></p>
+            <div id="sPointDisplay" class="points-badge"></div>
+            <table id="sResTable"></table>
+            <button class="btn btn-print no-print" style="margin-top:20px;" onclick="preparePrint('Student Performance Report')">Print Student Report</button>
+        </div>
+    </div>
+
+    <div id="top10" class="page">
+        <h3>Individual Top 10 Performers</h3>
+        <div class="table-wrapper"><table id="topTable"></table></div>
+        <button class="btn btn-print no-print" style="margin-top:20px;" onclick="preparePrint('Individual Top 10 Rankings')">Print Top 10</button>
+    </div>
+
+    <div id="allResults" class="page">
+        <h3>Consolidated Results</h3>
+        <div id="fullGallery"></div>
+        <button class="btn btn-print no-print" onclick="preparePrint('Full Result Sheet')">Print All Results</button>
+    </div>
+
+    <div id="viewPage" class="page">
+        <h2 id="viewTitle" style="text-align:center;"></h2>
+        <div class="table-wrapper"><table id="viewTable"></table></div>
+        <div class="print-footer">
+            <div>_________________<br>Convener</div>
+            <div>_________________<br>Principal</div>
+        </div>
+        <div class="no-print" style="text-align:center; margin-top:20px;">
+            <button class="btn btn-print" onclick="window.print()">Print This Result</button>
+            <button class="btn" style="background:#888;" onclick="showPage('events')">Back to List</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let events = JSON.parse(localStorage.getItem("arts_fest_data")) || [];
+
+    function calc(type, pos, grade) {
+        let p = parseInt(pos), pts = 0;
+        if (type === "individual") {
+            pts += (p===1?3 : p===2?2 : p===3?1 : 0);
+            pts += (grade==="A+"?6 : grade==="A"?5 : grade==="B"?3 : grade==="C"?1 : 0);
+        } else {
+            pts += (p===1?6 : p===2?4 : p===3?2 : 0);
+            pts += (grade==="A+"?12 : grade==="A"?10 : grade==="B"?7 : grade==="C"?5 : 0);
+        }
+        return pts;
+    }
+
+    function addRow(data = null) {
+        const b = document.getElementById("entryBody");
+        const r = b.insertRow();
+        r.innerHTML = `
+            <td><select class="p"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></td>
+            <td><input class="r"></td><td><input class="n"></td>
+            <td><select class="g">
+                <option value="">-- Select Group --</option>
+                <option>ARTEZUELA</option>
+                <option>UGRAN</option>
+                <option>COSMIC</option>
+                <option>SPARKERS</option>
+            </select></td>
+            <td><select class="gr"><option value="">--</option><option>A+</option><option>A</option><option>B</option><option>C</option></select></td>
+            <td class="no-print"><button class="btn" style="background:red; padding:2px 8px;" onclick="this.parentElement.parentElement.remove()">X</button></td>`;
+        if(data) {
+            const i = r.querySelectorAll("input, select");
+            i[0].value = data.pos; i[1].value = data.reg; i[2].value = data.name; i[3].value = data.group; i[4].value = data.grade;
+        }
+    }
+
+    function saveEvent() {
+        const name = document.getElementById("eventName").value, type = document.getElementById("eventType").value;
+        const editIdx = parseInt(document.getElementById("editIndex").value);
+        if(!name) return alert("Enter Event Name");
+        let items = [];
+        let rows = document.querySelectorAll("#entryBody tr");
+        for (let tr of rows) {
+            const reg = tr.querySelector(".r").value;
+            const group = tr.querySelector(".g").value;
+            if(reg) {
+                if(!group) return alert("Please select a group for student: " + (tr.querySelector(".n").value || reg));
+                const pos = tr.querySelector(".p").value, grade = tr.querySelector(".gr").value;
+                items.push({ pos, reg, name: tr.querySelector(".n").value, group, grade, pts: calc(type, pos, grade) });
+            }
+        }
+        if(editIdx === -1) events.push({ name, type, items }); else events[editIdx] = { name, type, items };
+        localStorage.setItem("arts_fest_data", JSON.stringify(events));
+        alert("Saved!"); resetForm(); showPage('events');
+    }
+
+    function render() {
+        const lb = document.getElementById("listBody"); lb.innerHTML = "";
+        events.forEach((e, i) => {
+            lb.innerHTML += `<tr><td>${e.name}</td><td>
+                <button class="btn" style="background:#3498db;" onclick="viewEvent(${i})">View/Print</button>
+                <button class="btn" style="background:#f39c12;" onclick="editEvent(${i})">Edit</button>
+                <button class="btn" style="background:#e74c3c;" onclick="delEvent(${i})">Del</button>
+            </td></tr>`;
+        });
+
+        let groups = {}, students = {}, gall = document.getElementById("fullGallery");
+        gall.innerHTML = "";
+        events.forEach(e => {
+            let card = `<div class="result-card"><h4>${e.name.toUpperCase()}</h4><table><thead><tr><th>Pos</th><th>Name</th><th>Group</th><th>Grade</th><th>Pts</th></tr></thead><tbody>`;
+            e.items.forEach(it => {
+                card += `<tr><td>${it.pos==0?'--':it.pos}</td><td>${it.name}</td><td>${it.group}</td><td>${it.grade}</td><td>${it.pts}</td></tr>`;
+                groups[it.group] = (groups[it.group] || 0) + it.pts;
+                students[it.reg] = students[it.reg] || { name: it.name, group: it.group, pts: 0 };
+                students[it.reg].pts += it.pts;
+            });
+            gall.innerHTML += card + `</tbody></table></div>`;
+        });
+
+        const gt = document.getElementById("gtTable"); gt.innerHTML = "<tr><th>Rank</th><th>Group</th><th>Points</th></tr>";
+        Object.entries(groups).sort((a,b)=>b[1]-a[1]).forEach((g, idx) => gt.innerHTML += `<tr><td>${idx+1}</td><td>${g[0]}</td><td><b>${g[1]}</b></td></tr>`);
+
+        const tt = document.getElementById("topTable"); tt.innerHTML = "<tr><th>Rank</th><th>Name</th><th>Group</th><th>Total Points</th></tr>";
+        Object.entries(students).sort((a,b)=>b[1].pts-a[1].pts).slice(0,10).forEach((s,i) => tt.innerHTML += `<tr><td>${i+1}</td><td>${s[1].name}</td><td>${s[1].group}</td><td><b>${s[1].pts}</b></td></tr>`);
+    }
+
+    function searchStu() {
+        let q = document.getElementById("stuSearch").value.toLowerCase();
+        let found = false, total = 0, items = [], sName="", sReg="", sGrp="";
+        events.forEach(e => e.items.forEach(it => {
+            if(it.reg.toLowerCase() === q || it.name.toLowerCase().includes(q)) {
+                if(!found) { sName=it.name; sReg=it.reg; sGrp=it.group; found=true; }
+                items.push({ ev: e.name, p: it.pos, g: it.grade, pts: it.pts });
+                total += it.pts;
+            }
+        }));
+        const card = document.getElementById("stuCard");
+        if(found) {
+            card.style.display = "block"; document.getElementById("sNameDisplay").innerText = sName.toUpperCase();
+            document.getElementById("sInfoDisplay").innerText = `REG NO: ${sReg} | GROUP: ${sGrp}`;
+            document.getElementById("sPointDisplay").innerText = `TOTAL POINTS: ${total}`;
+            const st = document.getElementById("sResTable"); st.innerHTML = "<thead><tr><th>Event</th><th>Pos</th><th>Grade</th><th>Pts</th></tr></thead><tbody>";
+            items.forEach(i => st.innerHTML += `<tr><td>${i.ev}</td><td>${i.p==0?'--':i.p}</td><td>${i.g}</td><td>${i.pts}</td></tr>`);
+        } else alert("Student not found!");
+    }
+
+    function viewEvent(i) {
+        const e = events[i]; document.getElementById("viewTitle").innerText = e.name.toUpperCase();
+        const vt = document.getElementById("viewTable"); vt.innerHTML = "<thead><tr><th>Pos</th><th>Reg</th><th>Name</th><th>Group</th><th>Grade</th><th>Pts</th></tr></thead><tbody>";
+        e.items.forEach(it => vt.innerHTML += `<tr><td>${it.pos==0?'--':it.pos}</td><td>${it.reg}</td><td>${it.name}</td><td>${it.group}</td><td>${it.grade}</td><td>${it.pts}</td></tr>`);
+        showPage('viewPage');
+    }
+
+    function editEvent(i) {
+        const e = events[i]; document.getElementById("eventName").value = e.name; document.getElementById("eventType").value = e.type;
+        document.getElementById("editIndex").value = i; document.getElementById("entryBody").innerHTML = "";
+        e.items.forEach(it => addRow(it)); showPage('home');
+    }
+
+    function showPage(p) { document.querySelectorAll(".page").forEach(x => x.classList.remove("active")); document.getElementById(p).classList.add("active"); render(); }
+    function resetForm() { document.getElementById("editIndex").value = "-1"; document.getElementById("eventName").value = ""; document.getElementById("entryBody").innerHTML = ""; for(let i=0; i<3; i++) addRow(); }
+    function preparePrint(t) { document.getElementById("docTitle").innerText = t; window.print(); }
+    function delEvent(i) { if(confirm("Delete this event?")) { events.splice(i,1); localStorage.setItem("arts_fest_data", JSON.stringify(events)); render(); } }
+    
+    window.onload = () => { resetForm(); render(); };
+</script>
+</body>
+</html>
